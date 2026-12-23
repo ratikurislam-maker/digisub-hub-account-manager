@@ -4719,7 +4719,7 @@ fn ensure_cue_callback_scheme_registered(_app_data_dir: &Path) -> Result<(), Str
 
 #[cfg(all(desktop, not(any(target_os = "macos", windows))))]
 fn ensure_cue_callback_scheme_registered(_app_data_dir: &Path) -> Result<(), String> {
-  Err("Automatic callback is not supported in this desktop environment; click "Open in system browser only" and paste the credentials".to_string())
+  Err("Automatic callback is not supported in this desktop environment; click 'Open in system browser only' and paste the credentials".to_string())
 }
 
 #[cfg(desktop)]
