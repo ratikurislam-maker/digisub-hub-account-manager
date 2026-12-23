@@ -1222,7 +1222,7 @@ pub fn desktop_tool_schemas() -> Vec<Value> {
       "type": "function",
       "function": {
         "name": "desktop_send_file",
-        "description": "Send a local file or image from this computer directly back into the current Diehao chat (automatically synced encrypted to mobile during remote control). NEVER use screenshot/mouse/keyboard to operate Diehao's own window.",
+        "description": "Send a local file or image from this computer directly back into the current DigiSub Hub chat (automatically synced encrypted to mobile during remote control). NEVER use screenshot/mouse/keyboard to operate DigiSub Hub's own window.",
         "parameters": {
           "type": "object",
           "properties": {

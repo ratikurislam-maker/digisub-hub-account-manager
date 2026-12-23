@@ -12,11 +12,7 @@ const PANEL_LANG_KEY = "diehao_panel_lang";
 const KEEPALIVE_ALARM = "diehao-bridge-keepalive";
 const DNR_RULE_IDS = [101, 102, 103];
 
-let currentLang = (chrome.i18n?.getUILanguage?.() || navigator.language || "")
-  .toLowerCase()
-  .startsWith("zh")
-  ? "zh"
-  : "en";
+let currentLang = "en";
 
 function trBg(zh, en) {
   return currentLang === "en" ? en : zh;
@@ -26,7 +22,7 @@ void chrome.storage.local
   .get(PANEL_LANG_KEY)
   .then((res) => {
     const l = res?.[PANEL_LANG_KEY];
-    if (l === "zh" || l === "en") {
+    if (l === "en") {
       currentLang = l;
     }
   })
@@ -35,7 +31,7 @@ void chrome.storage.local
 chrome.storage?.onChanged?.addListener((changes, areaName) => {
   if (areaName !== "local") return;
   const nextLang = changes?.[PANEL_LANG_KEY]?.newValue;
-  if (nextLang === "zh" || nextLang === "en") {
+  if (nextLang === "en") {
     currentLang = nextLang;
   }
 });
@@ -63,7 +59,7 @@ const pendingNoteRpc = new Map();
 function callNoteRpc(payload, timeoutMs = 12000) {
   if (connectionStatus !== "connected") {
     return Promise.reject(
-      new Error(trBg("尚未连接到本地叠号桌面端", "Not connected to Diehao Desktop"))
+      new Error(trBg("尚未连接到本地叠号桌面端", "Not connected to DigiSub Hub Desktop"))
     );
   }
   const requestId = `note_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -442,7 +438,7 @@ async function connectWs(force = false) {
     for (const entry of pendingNoteRpc.values()) {
       clearTimeout(entry.timer);
       entry.reject(
-        new Error(trBg("与叠号桌面端的连接已断开", "Disconnected from Diehao Desktop"))
+        new Error(trBg("与叠号桌面端的连接已断开", "Disconnected from DigiSub Hub Desktop"))
       );
     }
     pendingNoteRpc.clear();
@@ -459,7 +455,7 @@ async function connectWs(force = false) {
         pendingUserPrompt: null,
         error:
           ev?.reason ||
-          trBg("与叠号桌面端的连接已断开", "Disconnected from Diehao Desktop"),
+          trBg("与叠号桌面端的连接已断开", "Disconnected from DigiSub Hub Desktop"),
       };
     }
     void cleanupAutomationSession();
@@ -472,7 +468,7 @@ async function connectWs(force = false) {
   socket.addEventListener("error", () => {
     if (ws !== socket) return;
     if (connectionStatus === "connecting") {
-      lastError = trBg("无法连接到本地叠号桌面端", "Unable to connect to Diehao Desktop");
+      lastError = trBg("无法连接到本地叠号桌面端", "Unable to connect to DigiSub Hub Desktop");
     }
   });
 }
@@ -603,8 +599,8 @@ function currentOverlayLabel(actionDetail) {
   const who = acc ? acc.alias : "AI";
   const engineTag = activeEngine === "cdp" ? "CDP" : "DOM";
   return actionDetail
-    ? trBg(`叠号 (${engineTag}) · ${who}：${actionDetail}`, `Diehao (${engineTag}) · ${who}: ${actionDetail}`)
-    : trBg(`叠号 (${engineTag}) · ${who} 正在操控页面…`, `Diehao (${engineTag}) · ${who} controlling page…`);
+    ? trBg(`叠号 (${engineTag}) · ${who}：${actionDetail}`, `DigiSub Hub (${engineTag}) · ${who}: ${actionDetail}`)
+    : trBg(`叠号 (${engineTag}) · ${who} 正在操控页面…`, `DigiSub Hub (${engineTag}) · ${who} controlling page…`);
 }
 
 chrome.webNavigation?.onCommitted?.addListener((details) => {
@@ -1277,7 +1273,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (connectionStatus !== "connected") {
       sendResponse({
         ok: false,
-        error: trBg("尚未连接到本地叠号桌面端", "Not connected to Diehao Desktop"),
+        error: trBg("尚未连接到本地叠号桌面端", "Not connected to DigiSub Hub Desktop"),
       });
       return false;
     }

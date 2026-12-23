@@ -1984,7 +1984,7 @@ pub async fn upload_cloud_sync_bundle(
           "POST",
           "https://api.github.com/gists".to_string(),
           serde_json::json!({
-            "description": "Diehao Encrypted Cloud Sync Vault (AES-256-GCM)",
+            "description": "DigiSub Hub Encrypted Cloud Sync Vault (AES-256-GCM)",
             "public": false,
             "files": files_obj
           })

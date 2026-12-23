@@ -1,0 +1,11 @@
+DigiSub Hub - AI Account Manager
+Copyright DigiSub Hub
+
+This product includes software developed by ldjx7
+(Diehao / multi-agent-account-manager, https://github.com/ldjx7/multi-agent-account-manager),
+licensed under the Apache License, Version 2.0. A copy of the license is
+included in the LICENSE file in this repository.
+
+Changes in this fork: full-English interface, DigiSub Hub branding and
+icon, removal of the original author's community/sponsor links, update
+endpoint moved to this fork, telemetry off by default.

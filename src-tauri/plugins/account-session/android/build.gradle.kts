@@ -34,7 +34,7 @@ abstract class BuildSingBox @Inject constructor(
 }
 
 android {
-    namespace = "com.ldjx.accountmanager.session"
+    namespace = "com.digisubhub.accountmanager.session"
     compileSdk = 36
 
     defaultConfig {

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "叠号",
-  "version": "0.9.5",
-  "identifier": "com.ldjx.accountmanager",
+  "productName": "DigiSub Hub",
+  "version": "1.0.0",
+  "identifier": "com.digisubhub.accountmanager",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -17,8 +17,11 @@
   },
   "bundle": {
     "active": true,
-    "shortDescription": "AI 助手账号切换器",
-    "targets": ["dmg", "nsis"],
+    "shortDescription": "DigiSub Hub AI Account Manager",
+    "targets": [
+      "dmg",
+      "nsis"
+    ],
     "macOS": {
       "minimumSystemVersion": "14.0"
     },
@@ -41,6 +44,8 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "longDescription": "DigiSub Hub - manage multiple AI accounts in one app. Full English edition.",
+    "publisher": "DigiSub Hub"
   }
 }

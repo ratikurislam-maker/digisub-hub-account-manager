@@ -1,8 +1,8 @@
 {
-  "name": "multi-agent-account-manager",
+  "name": "digisub-hub-account-manager",
   "private": true,
-  "version": "0.9.5",
-  "homepage": "https://diehao.ldjx7.qzz.io",
+  "version": "1.0.0",
+  "homepage": "https://github.com/ratikurislam-maker/digisub-hub-account-manager",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -24,5 +24,6 @@
     "@types/react-dom": "^19.3.0",
     "typescript": "^5.7.3",
     "vite": "^6.2.0"
-  }
+  },
+  "description": "DigiSub Hub - AI Account Manager (full English fork of Diehao)"
 }

@@ -127,7 +127,7 @@ pub fn set_prevent_sleep(enabled: bool) {
           if let Ok(child) = std::process::Command::new("systemd-inhibit")
             .args([
               "--what=idle:sleep",
-              "--who=Diehao",
+              "--who=DigiSub Hub",
               "--why=Prevent sleep enabled",
               "--mode=block",
               "cat",
@@ -4638,7 +4638,7 @@ fn ensure_cue_callback_scheme_registered(app_data_dir: &Path) -> Result<(), Stri
   let url_types_json =
     r#"[{"CFBundleURLName":"Cue Auth Callback","CFBundleURLSchemes":["cuedev"]}]"#;
   let plutil_args: [&[&str]; 5] = [
-    &["-replace", "CFBundleIdentifier", "-string", "com.ldjx.accountmanager.cue-relay"],
+    &["-replace", "CFBundleIdentifier", "-string", "com.digisubhub.accountmanager.cue-relay"],
     &["-replace", "CFBundleName", "-string", "叠号"],
     &["-replace", "CFBundleDisplayName", "-string", "叠号"],
     &["-replace", "LSUIElement", "-bool", "true"],
