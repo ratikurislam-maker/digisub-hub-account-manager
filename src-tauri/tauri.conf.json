@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "DigiSub Hub",
-  "version": "1.0.1",
+  "productName": "AI Agent Manager",
+  "version": "1.1.0",
   "identifier": "com.digisubhub.accountmanager",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -17,7 +17,7 @@
   },
   "bundle": {
     "active": true,
-    "shortDescription": "DigiSub Hub AI Account Manager",
+    "shortDescription": "AI Agent Manager by DigiSub Hub",
     "targets": [
       "dmg",
       "nsis"
@@ -45,7 +45,7 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "longDescription": "DigiSub Hub - manage multiple AI accounts in one app. Full English edition.",
+    "longDescription": "AI Agent Manager by DigiSub Hub - manage your Muse accounts in one place. Bangla and English.",
     "publisher": "DigiSub Hub"
   }
 }

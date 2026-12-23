@@ -1,29 +1,55 @@
 import { english } from "./locales/en";
+import { bangla } from "./locales/bn";
 
-export type AppLanguage = "zh-CN" | "en";
+export type AppLanguage = "en" | "bn";
 
 const LANGUAGE_STORAGE_KEY = "maam_language";
 const translations: Readonly<Record<string, string>> = english;
+const banglaTranslations: Readonly<Record<string, string>> = bangla;
 
-function loadLanguage(): AppLanguage {
-  return "en";
+// Reverse map English -> Bangla for backend messages that were first
+// converted to English by the safety net below.
+const englishToBangla: Readonly<Record<string, string>> = (() => {
+  const map: Record<string, string> = {};
+  for (const [key, en] of Object.entries(english)) {
+    const bn = banglaTranslations[key];
+    if (bn && en && !(en in map)) map[en] = bn;
+  }
+  for (const [key, bn] of Object.entries(banglaTranslations)) {
+    if (/^[\x00-\x7F]/.test(key) && !(key in map)) map[key] = bn;
+  }
+  return map;
+})();
+
+function savedLanguage(): AppLanguage | null {
+  try {
+    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (saved === "en" || saved === "bn") return saved;
+  } catch {
+  }
+  return null;
 }
 
-let language = loadLanguage();
-document.documentElement.lang = language;
-document.title = "DigiSub Hub · AI Account Manager";
+let language: AppLanguage = savedLanguage() ?? "bn";
+let languageChosen = savedLanguage() !== null;
+document.documentElement.lang = language === "bn" ? "bn" : "en";
+document.title = "AI Agent Manager";
 
 export function getLanguage(): AppLanguage {
   return language;
 }
 
+export function hasChosenLanguage(): boolean {
+  return languageChosen;
+}
+
 export function setLanguage(next: AppLanguage): void {
-  language = "en";
-  void next;
-  document.documentElement.lang = "en";
-  document.title = "DigiSub Hub · AI Account Manager";
+  language = next === "bn" ? "bn" : "en";
+  languageChosen = true;
+  document.documentElement.lang = language;
+  document.title = "AI Agent Manager";
   try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, "en");
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
   } catch {
   }
 }
@@ -47,12 +73,22 @@ function interpolate(message: string, values: MessageValue[]): string {
 }
 
 export function t(source: string, ...values: MessageValue[]): string {
-  const message = language === "en" && Object.hasOwn(translations, source) ? translations[source] : source;
+  const message =
+    language === "bn" && Object.hasOwn(banglaTranslations, source)
+      ? banglaTranslations[source]
+      : Object.hasOwn(translations, source)
+        ? translations[source]
+        : source;
   return interpolate(message, values);
 }
 
 export function tHtml(source: string, ...values: MessageValue[]): string {
-  const message = language === "en" && Object.hasOwn(translations, source) ? escapeHtml(translations[source]) : source;
+  const message =
+    language === "bn" && Object.hasOwn(banglaTranslations, source)
+      ? escapeHtml(banglaTranslations[source])
+      : Object.hasOwn(translations, source)
+        ? escapeHtml(translations[source])
+        : source;
   return interpolate(message, values);
 }
 
@@ -1825,28 +1861,40 @@ const BACKEND_PATTERN_RULES: ReadonlyArray<readonly [RegExp, (...args: string[])
 ];
 
 export function tBackend(source: string): string {
-  if (language !== "en" || !source || !CJK_RE.test(source)) {
+  if (!source) {
+    return source;
+  }
+  if (!CJK_RE.test(source)) {
+    if (language === "bn" && Object.hasOwn(englishToBangla, source.trim())) {
+      return englishToBangla[source.trim()];
+    }
     return source;
   }
   const trimmed = source.trim();
-  if (Object.hasOwn(translations, trimmed)) {
-    return translations[trimmed];
+  if (language === "bn" && Object.hasOwn(banglaTranslations, trimmed)) {
+    return banglaTranslations[trimmed];
   }
+  if (Object.hasOwn(translations, trimmed)) {
+    const en = translations[trimmed];
+    return language === "bn" && Object.hasOwn(englishToBangla, en) ? englishToBangla[en] : en;
+  }
+  const toDisplay = (en: string): string =>
+    language === "bn" && Object.hasOwn(englishToBangla, en) ? englishToBangla[en] : en;
   if (Object.hasOwn(BACKEND_EXACT_EN, trimmed)) {
-    return BACKEND_EXACT_EN[trimmed];
+    return toDisplay(BACKEND_EXACT_EN[trimmed]);
   }
   if (Object.hasOwn(BACKEND_PHRASE_EN, trimmed) && BACKEND_PHRASE_EN[trimmed]) {
     const exact = BACKEND_PHRASE_EN[trimmed];
-    return exact.charAt(0).toUpperCase() + exact.slice(1);
+    return toDisplay(exact.charAt(0).toUpperCase() + exact.slice(1));
   }
   for (const [re, formatter] of BACKEND_PATTERN_RULES) {
     const match = trimmed.match(re);
     if (match) {
-      return formatter(...match);
+      return toDisplay(formatter(...match));
     }
   }
   const substituted = substituteBackendPhrases(trimmed, true);
-  return substituted && substituted !== trimmed ? substituted : source;
+  return substituted && substituted !== trimmed ? toDisplay(substituted) : source;
 }
 
 export function tError(err: unknown): string {

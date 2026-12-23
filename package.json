@@ -1,7 +1,7 @@
 {
   "name": "digisub-hub-account-manager",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "homepage": "https://github.com/ratikurislam-maker/digisub-hub-account-manager",
   "type": "module",
   "scripts": {
@@ -25,5 +25,5 @@
     "typescript": "^5.7.3",
     "vite": "^6.2.0"
   },
-  "description": "DigiSub Hub - AI Account Manager (full English fork of Diehao)"
+  "description": "AI Agent Manager by DigiSub Hub - manage your Muse accounts in one place (Bangla/English fork of Diehao)"
 }
