@@ -1592,7 +1592,7 @@ async function readGoogleCookiesForTab(tab) {
       }
     }
   } else {
-    throw new Error("扩展缺少 cookies 权限，请在 chrome://extensions 中重新加载「叠号浏览器伴侣」");
+    throw new Error(trBg("扩展缺少 cookies 权限，请在 chrome://extensions 中重新加载「叠号浏览器伴侣」", "Extension is missing the cookies permission; reload DigiSub Hub Browser Companion in chrome://extensions"));
   }
 
   const dedup = new Map();

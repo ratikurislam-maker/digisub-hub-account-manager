@@ -15,7 +15,7 @@ function localizeProviderShortName(prov: Pick<ProviderInfo, "shortName"> | null 
 
 function localizeAccountAlias(alias: string | null | undefined): string {
   const clean = (alias ?? "").trim();
-  return clean === "已登录账号" ? t("已登录账号") : (alias ?? "");
+  return clean === "已登录账号" || clean === "Signed-in account" ? t("已登录账号") : (alias ?? "");
 }
 
 function trackFeature(feature: string): void {
@@ -1882,12 +1882,12 @@ const GROUP_SKILL_PRESETS: Array<Omit<GroupSharedSkill, "id" | "enabled">> = [
   {
     name: "架构与风险评审",
     description: "从稳定性、边界情况、安全性和性能四个维度输出意见。",
-    content: "分析技术方案时优先检查边界情况、并发竞争、权限安全与资源占用，明确指出取舍与潜在风险。",
+    content: "When reviewing a technical plan, check edge cases, concurrency races, permission security and resource usage first, and call out trade-offs and potential risks explicitly.",
   },
   {
     name: "交叉事实核查",
     description: "要求先指出前序发言或前提中的漏洞，再补充新结论。",
-    content: "若共享上下文或前序成员发言存在矛盾、假设漏洞或遗漏，请先指出修正，再给出补充判断。",
+    content: "If the shared context or earlier members' replies contain contradictions, flawed assumptions or omissions, point them out and correct them first, then add your own assessment.",
   },
 ];
 
@@ -9786,7 +9786,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       `;
     } else if (kModal.tab === "skills") {
       const presetsHtml = GROUP_SKILL_PRESETS.map((p, idx) => {
-        const added = kModal.skillsDraft.some((s) => s.name === p.name);
+        const added = kModal.skillsDraft.some((s) => s.name === p.name || s.name === t(p.name));
         return `<button class="skill-preset-chip" data-add-skill-preset="${idx}" type="button" title="${escapeHtml(t(p.description))}" ${saving || added ? "disabled" : ""}>${added ? "✓" : "+"} ${escapeHtml(t(p.name))}</button>`;
       }).join("");
 
@@ -9800,14 +9800,14 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                 <div class="skill-card-head">
                   <label class="skill-toggle-label">
                     <input type="checkbox" data-toggle-skill-id="${escapeHtml(s.id)}" ${s.enabled ? "checked" : ""} ${saving ? "disabled" : ""} />
-                    <span class="skill-card-name">${escapeHtml(s.name)}</span>
+                    <span class="skill-card-name">${escapeHtml(t(s.name))}</span>
                   </label>
                   <div class="skill-card-ops">
                     <button class="mini-btn" data-edit-skill-id="${escapeHtml(s.id)}" type="button" ${saving ? "disabled" : ""}>${tHtml("编辑")}</button>
                     <button class="mini-btn danger-text" data-delete-skill-id="${escapeHtml(s.id)}" type="button" ${saving ? "disabled" : ""}>${tHtml("删除")}</button>
                   </div>
                 </div>
-                <div class="skill-card-desc">${escapeHtml(s.description || s.content)}</div>
+                <div class="skill-card-desc">${escapeHtml(t(s.description || s.content))}</div>
               </div>
             `
               )
@@ -12126,7 +12126,7 @@ function renderAccountRowHtml(
     !hasPageError &&
     acc.authState === "authenticated" &&
     acc.autoAlias &&
-    acc.alias === "已登录账号";
+    (acc.alias === "已登录账号" || acc.alias === "Signed-in account");
 
   return `
     <div class="${rowClass}" data-provider-id="${escapeHtml(acc.providerId)}" data-switch-uuid="${escapeHtml(acc.uuid)}" ${!isMobile && canReorder ? `draggable="true"` : ""}>
@@ -24606,7 +24606,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       const idx = Number(btn.dataset.addSkillPreset ?? "-1");
       const preset = GROUP_SKILL_PRESETS[idx];
       if (!preset) return;
-      if (modal.skillsDraft.some((s) => s.name === preset.name)) return;
+      if (modal.skillsDraft.some((s) => s.name === preset.name || s.name === t(preset.name))) return;
       if (modal.skillsDraft.length >= 30) {
         modal.error = t("单个群聊最多支持 30 个共享技能");
         render();
@@ -24614,8 +24614,8 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       }
       modal.skillsDraft.push({
         id: `skill_${Date.now()}_${idx}`,
-        name: preset.name,
-        description: preset.description,
+        name: t(preset.name),
+        description: t(preset.description),
         content: preset.content,
         enabled: true,
       });
@@ -24644,9 +24644,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       const target = modal.skillsDraft.find((s) => s.id === sid);
       if (!target) return;
       modal.editingSkillId = target.id;
-      modal.skillNameDraft = target.name;
-      modal.skillDescDraft = target.description;
-      modal.skillContentDraft = target.content;
+      modal.skillNameDraft = t(target.name);
+      modal.skillDescDraft = t(target.description);
+      modal.skillContentDraft = t(target.content);
       modal.error = undefined;
       render();
     });

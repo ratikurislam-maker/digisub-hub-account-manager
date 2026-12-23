@@ -468,12 +468,12 @@
       )
       .await
       .unwrap();
-    assert!(p1.contains("请侧重从「审查并发与边界条件」视角回答。"));
-    assert!(p1.contains("参考背景：\n核心约束：低内存，禁止写注释"));
-    assert!(p1.contains("回答要求：\n- 《简洁输出》：只输出结论与风险"));
+    assert!(p1.contains("Focus on answering from the “审查并发与边界条件” perspective."));
+    assert!(p1.contains("Reference background:\n核心约束：低内存，禁止写注释"));
+    assert!(p1.contains("Answer requirements:\n- 《简洁输出》：只输出结论与风险"));
     assert!(!p1.contains("不应注入此条技能"));
-    assert!(!p1.contains("[上文纪要]"));
-    assert!(p1.contains("问题：\n请评审"));
+    assert!(!p1.contains("[Summary of the above]"));
+    assert!(p1.contains("Question:\n请评审"));
     assert!(!p1.contains("@架构师-小明"));
     assert!(!p1.contains("协同"));
     assert!(!p1.contains("分工"));
@@ -513,7 +513,7 @@
       .build_turn_prompt_for_member(&group_id, &k2, 22, "msg-a-2", "msg-u-1", "重连后继续", None, 0)
       .await
       .unwrap();
-    assert!(p3.contains("参考背景：\n核心约束：低内存，禁止写注释"));
+    assert!(p3.contains("Reference background:\n核心约束：低内存，禁止写注释"));
 
     let new_skill = vec![GroupSharedSkill {
       id: "sk1".to_string(),
@@ -542,7 +542,7 @@
       .build_turn_prompt_for_member(&group_id, &k2, 11, "msg-a-2", "msg-u-1", "检查新上下文", None, 0)
       .await
       .unwrap();
-    assert!(p4.contains("参考背景：\n新上下文：已通过压力测试"));
+    assert!(p4.contains("Reference background:\n新上下文：已通过压力测试"));
 
     {
       let mut locked = mgr.inner.lock().await;
@@ -561,8 +561,8 @@
       )
       .await
       .unwrap();
-    assert!(p5.contains("[阶段要求]\n请做交叉评审"));
-    assert!(p5.contains("[背景资料]\n新上下文：已通过压力测试"));
+    assert!(p5.contains("[Stage requirements]\n请做交叉评审"));
+    assert!(p5.contains("[Background material]\n新上下文：已通过压力测试"));
     assert!(p5.contains("- 资深架构-大明: 建议保持上限 2 并发以控制内存"));
     assert!(p5.contains("- 离职成员-旧名: 历史保留正文内容"));
 
@@ -720,8 +720,8 @@
       .build_turn_prompt_for_member("g-hybrid-1", &api_key, 0, "m1", "u1", "开始评审", None, 0)
       .await
       .unwrap();
-    assert!(sys.contains("[背景资料]\n背景约束：低功耗"));
-    assert!(usr.contains("[接力标记说明]"));
+    assert!(sys.contains("[Background material]\n背景约束：低功耗"));
+    assert!(usr.contains("[Relay mention instructions]"));
     assert!(full.contains("ClaudeCLI"));
 
     let wf_snap = mgr
@@ -751,7 +751,7 @@
     );
     assert_eq!(
       sanitized,
-      "核心约束：低内存\n已有结论（议题：可以帮我做什么）\n- 观点1: 回复一\n- 观点2: 回复二\n- 备注: 保留"
+      "核心约束：低内存\nExisting conclusion (Topic: 可以帮我做什么)\n- Point 1: 回复一\n- Point 2: 回复二\n- 备注: 保留"
     );
     let mut muse_healthy = make_test_account(
       ProviderId::muse(),
@@ -945,7 +945,7 @@
       5_000,
     )
     .unwrap_err();
-    assert!(err.contains("耗尽") || err.contains("待授权"));
+    assert!(err.contains("exhausted their quota") || err.contains("need authorization"));
 
     drop(locked);
     let _ = std::fs::remove_dir_all(&temp_dir);
@@ -1085,9 +1085,9 @@
     let hark_ctx = SessionManager::sanitize_shared_context_for_hark(
       "[本轮结论汇总 · API方案]\n- a@gmail.com: 使用 REST\n- 约束: 低内存",
     );
-    assert!(hark_ctx.contains("背景要点（API方案）："));
+    assert!(hark_ctx.contains("Background points (API方案):"));
     assert!(hark_ctx.contains("- 使用 REST"));
-    assert!(!hark_ctx.contains("观点1"));
+    assert!(!hark_ctx.contains("Point 1"));
   }
 
   #[tokio::test]
@@ -1338,7 +1338,7 @@
       &key,
       vid,
       None,
-      Some("已登录账号".to_string()),
+      Some("Signed-in account".to_string()),
       None,
       None,
       None,
@@ -1346,7 +1346,7 @@
     );
     assert!(became_auth1);
     assert!(snap1.is_some());
-    assert_eq!(locked.store.accounts[0].alias, "已登录账号");
+    assert_eq!(locked.store.accounts[0].alias, "Signed-in account");
     assert!(locked.store.accounts[0].auto_alias);
 
     // 2. Display name replaces generic "已登录账号" while still keeping auto_alias = true.
@@ -1382,13 +1382,13 @@
     assert!(!locked.store.accounts[0].auto_alias);
 
     // 4. Logout on a soft-fallback placeholder reverts "已登录账号" -> "待登录账号".
-    locked.store.accounts[0].alias = "已登录账号".to_string();
+    locked.store.accounts[0].alias = "Signed-in account".to_string();
     locked.store.accounts[0].auto_alias = true;
     let snap_out = SessionManager::apply_logged_out_state_locked(&mut locked, &key, vid)
       .expect("logout should emit snapshot");
     let out_acc = &snap_out.accounts[0];
     assert_eq!(out_acc.auth_state, AuthState::LoggedOut);
-    assert_eq!(out_acc.alias, "待登录账号");
+    assert_eq!(out_acc.alias, "Account awaiting sign-in");
     assert!(out_acc.auto_alias);
 
     drop(locked);
@@ -2193,7 +2193,7 @@
       .build_turn_prompt_for_member(&group_id, &k_hark, 1, "a2-hark", "u2-ask", "@Hark1 请看下", None, 0)
       .await
       .unwrap();
-    assert!(p_delta.contains("群内其他成员最近回复："));
+    assert!(p_delta.contains("Recent replies from other group members:"));
     assert!(p_delta.contains("- Muse1: "));
     assert!(p_delta.contains("- alice: 邮箱成员建议补充超时重试"));
     assert!(!p_delta.contains("@example.com"));
@@ -2211,7 +2211,7 @@
       )
       .await
       .unwrap();
-    assert!(p_mention.contains("Muse1 刚才的回复："));
+    assert!(p_mention.contains("Muse1's latest reply:"));
     assert!(p_mention.contains("结尾关键结论-M701"));
     assert!(!p_mention.contains("- Muse1: "));
     assert!(p_mention.contains("- alice: 邮箱成员建议补充超时重试"));
@@ -2258,7 +2258,7 @@
       .build_turn_prompt_for_member(&group_id, &k_hark, 1, "a2-hark", "u2-ask", "@Hark1 评价一下", None, 0)
       .await
       .unwrap();
-    assert!(p_quote.contains("引用内容（Muse1）："));
+    assert!(p_quote.contains("Quoted content (Muse1):"));
     assert!(p_quote.contains("结尾关键结论-M701"));
     assert!(!p_quote.contains("alice"));
 
@@ -2276,10 +2276,10 @@
       .build_turn_prompt_for_member(&group_id, &k_muse, 1, "a1-first", "u1-first", "首轮提问正文", None, 0)
       .await
       .unwrap();
-    assert!(p_first_round.contains("[多方讨论背景] 讨论主题：并行互看测试群"));
-    assert!(p_first_round.contains("同组其他参与方：alice、Hark1"));
+    assert!(p_first_round.contains("[Multi-party discussion background] Topic: 并行互看测试群"));
+    assert!(p_first_round.contains("other participants in this group: alice、Hark1"));
     assert!(!p_first_round.contains("@example.com"));
-    assert!(p_first_round.contains("问题：\n首轮提问正文"));
+    assert!(p_first_round.contains("Question:\n首轮提问正文"));
 
     let _ = std::fs::remove_dir_all(&temp_dir);
   }
@@ -2355,7 +2355,7 @@
       },
     ];
     let prompt = SessionManager::build_a2a_relay_prompt("ChatGPT", "配图已生成", &deliverables);
-    assert!(prompt.contains("[上一跳交付物]"));
+    assert!(prompt.contains("[Previous hop deliverables]"));
     assert!(prompt.contains("[image] 图片 1: /tmp/poster.png"));
     assert!(prompt.contains("[url] https://example.com/ref"));
   }

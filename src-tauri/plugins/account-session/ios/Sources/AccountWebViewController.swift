@@ -834,9 +834,9 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
     capturedTypedIdentity = ""
     staleResetDone = false
     hasConfirmedAuth = false
-    backButton.setTitle(AccountSessionLanguage.text("← 返回", "← Back"), for: .normal)
-    reloadButton.setTitle(AccountSessionLanguage.text("刷新", "Refresh"), for: .normal)
-    popupCloseButton.setTitle(AccountSessionLanguage.text("关闭弹窗", "Close"), for: .normal)
+    backButton.setTitle(AccountSessionLanguage.text("← Back", "← Back"), for: .normal)
+    reloadButton.setTitle(AccountSessionLanguage.text("Refresh", "Refresh"), for: .normal)
+    popupCloseButton.setTitle(AccountSessionLanguage.text("Close", "Close"), for: .normal)
     titleLabel.text = AccountSessionLanguage.localizeTitle("\(spec.providerName) · \(spec.alias)")
 
     closePopupWebView()
@@ -851,7 +851,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
     guard let uuid = UUID(uuidString: spec.uuid) else {
       AccountSessionCoordinator.shared.emitSessionFailed(
         spec: spec,
-        reason: AccountSessionLanguage.text("iOS 多资料隔离初始化失败", "Failed to initialize iOS isolated profile")
+        reason: AccountSessionLanguage.text("Failed to initialize iOS isolated profile", "Failed to initialize iOS isolated profile")
       )
       dismissSafely()
       return
@@ -864,7 +864,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
         guard let proxyCfg = Self.buildHttpConnectProxyConfig(raw: proxyRaw) else {
           AccountSessionCoordinator.shared.emitSessionFailed(
             spec: spec,
-            reason: AccountSessionLanguage.text("iOS WebView 无法应用账号代理", "iOS WebView could not apply the account proxy")
+            reason: AccountSessionLanguage.text("iOS WebView could not apply the account proxy", "iOS WebView could not apply the account proxy")
           )
           dismissSafely()
           return
@@ -878,7 +878,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
       if let proxyRaw = spec.proxyUrl, !proxyRaw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
         AccountSessionCoordinator.shared.emitSessionFailed(
           spec: spec,
-          reason: AccountSessionLanguage.text("网页账号代理需要 iOS 17 或更新版本", "Web account proxies require iOS 17 or later")
+          reason: AccountSessionLanguage.text("Web account proxies require iOS 17 or later", "Web account proxies require iOS 17 or later")
         )
         dismissSafely()
         return
@@ -1083,8 +1083,8 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
     let reqArrStr = String(data: reqData, encoding: .utf8) ?? "[\"\"]"
     let payload: [String: Any] = [
       "ok": false,
-      "hostName": AccountSessionLanguage.text("本机", "Local"),
-      "summaryText": AccountSessionLanguage.text("用户已拒绝在远程电脑执行该操作", "User declined remote desktop action"),
+      "hostName": AccountSessionLanguage.text("Local", "Local"),
+      "summaryText": AccountSessionLanguage.text("User declined remote desktop action", "User declined remote desktop action"),
     ]
     let payloadData = (try? JSONSerialization.data(withJSONObject: payload)) ?? Data("{}".utf8)
     let payloadStr = String(data: payloadData, encoding: .utf8) ?? "{}"
@@ -1127,18 +1127,18 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
         return
       }
       let alert = UIAlertController(
-        title: AccountSessionLanguage.text("确认远程执行电脑操作", "Confirm Remote Desktop Action"),
+        title: AccountSessionLanguage.text("Confirm Remote Desktop Action", "Confirm Remote Desktop Action"),
         message: parsed.summary,
         preferredStyle: .alert
       )
       alert.addAction(UIAlertAction(
-        title: AccountSessionLanguage.text("拒绝", "Deny"),
+        title: AccountSessionLanguage.text("Deny", "Deny"),
         style: .cancel
       ) { [weak self] _ in
         self?.notifyDesktopActionRejected(requestId: requestId)
       })
       alert.addAction(UIAlertAction(
-        title: AccountSessionLanguage.text("允许执行", "Allow"),
+        title: AccountSessionLanguage.text("Allow", "Allow"),
         style: .destructive
       ) { _ in
         AccountSessionCoordinator.shared.emitDesktopActionRequested(
@@ -1268,7 +1268,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
         AccountSessionCoordinator.shared.emitExternalAuthUnavailable(
           spec: currentSpec,
           reason: AccountSessionLanguage.text(
-            "iOS 内置窗口暂不支持 Google OAuth，请使用 Chrome 登录后导入 Cookie",
+            "Google OAuth is unavailable in embedded iOS WebView. Sign in via Chrome and import cookies.",
             "Google OAuth is unavailable in embedded iOS WebView. Sign in via Chrome and import cookies."
           ),
           url: url.absoluteString
@@ -1372,7 +1372,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
           AccountSessionCoordinator.shared.emitExternalAuthUnavailable(
             spec: self.currentSpec,
             reason: AccountSessionLanguage.text(
-              "Google 安全策略禁止内置页授权，请改用邮箱/验证码登录，或在电脑端登录后同步登录态",
+              "Google blocks embedded WebView sign-in. Use email/code login or sync your session from desktop.",
               "Google blocks embedded WebView sign-in. Use email/code login or sync your session from desktop."
             ),
             url: nil
@@ -1436,7 +1436,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
       AccountSessionCoordinator.shared.emitSessionFailed(
         spec: currentSpec,
         reason: AccountSessionLanguage.text(
-          "页面加载失败: \(nsErr.localizedDescription)",
+          "Page load failed: \(nsErr.localizedDescription)",
           "Page load failed: \(nsErr.localizedDescription)"
         )
       )
@@ -1446,13 +1446,13 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
   private func showDownloadMessage(title: String, message: String) {
     guard viewIfLoaded?.window != nil, !isBeingDismissed, presentedViewController == nil else { return }
     let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
-    alert.addAction(UIAlertAction(title: AccountSessionLanguage.text("确定", "OK"), style: .default))
+    alert.addAction(UIAlertAction(title: AccountSessionLanguage.text("OK", "OK"), style: .default))
     present(alert, animated: true)
   }
 
   private func showDownloadFailure(_ error: Error) {
     showDownloadMessage(
-      title: AccountSessionLanguage.text("下载失败", "Download failed"),
+      title: AccountSessionLanguage.text("Download failed", "Download failed"),
       message: error.localizedDescription
     )
   }
@@ -1575,8 +1575,8 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
           self.presentDownloadCompletedAlert(
             destination: destination,
             message: AccountSessionLanguage.text(
-              "已保存到相册，并备份至「文件」→「叠号」→ Downloads：\(filename)",
-              "Saved to Photos and Files → 叠号 → Downloads: \(filename)"
+              "Saved to Photos and Files → DigiSub Hub → Downloads: \(filename)",
+              "Saved to Photos and Files → DigiSub Hub → Downloads: \(filename)"
             )
           )
         } else {
@@ -1588,8 +1588,8 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
         self?.presentDownloadCompletedAlert(
           destination: destination,
           message: AccountSessionLanguage.text(
-            "已保存到「文件」→「叠号」→ Downloads：\(filename)",
-            "Saved in Files → 叠号 → Downloads: \(filename)"
+            "Saved in Files → DigiSub Hub → Downloads: \(filename)",
+            "Saved in Files → DigiSub Hub → Downloads: \(filename)"
           )
         )
       }
@@ -1599,18 +1599,18 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
   private func presentDownloadCompletedAlert(destination: URL, message: String) {
     guard viewIfLoaded?.window != nil, !isBeingDismissed, presentedViewController == nil else { return }
     let alert = UIAlertController(
-      title: AccountSessionLanguage.text("下载完成", "Download complete"),
+      title: AccountSessionLanguage.text("Download complete", "Download complete"),
       message: message,
       preferredStyle: .alert
     )
     alert.addAction(UIAlertAction(
-      title: AccountSessionLanguage.text("分享 / 存储", "Share / Save"),
+      title: AccountSessionLanguage.text("Share / Save", "Share / Save"),
       style: .default
     ) { [weak self] _ in
       guard let self = self else { return }
       IosMediaSaver.presentShareSheet(fileUrl: destination, from: self)
     })
-    alert.addAction(UIAlertAction(title: AccountSessionLanguage.text("确定", "OK"), style: .cancel))
+    alert.addAction(UIAlertAction(title: AccountSessionLanguage.text("OK", "OK"), style: .cancel))
     present(alert, animated: true)
   }
 
@@ -1661,8 +1661,8 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
         try? session.handle.close()
         try? FileManager.default.removeItem(at: session.fileUrl.deletingLastPathComponent())
         showDownloadMessage(
-          title: AccountSessionLanguage.text("下载失败", "Download failed"),
-          message: AccountSessionLanguage.text("文件超过 256MB 大小限制", "File exceeds 256MB limit")
+          title: AccountSessionLanguage.text("Download failed", "Download failed"),
+          message: AccountSessionLanguage.text("File exceeds 256MB limit", "File exceeds 256MB limit")
         )
         return
       }
@@ -1700,8 +1700,8 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
       }
       let reason = (dict["reason"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
       showDownloadMessage(
-        title: AccountSessionLanguage.text("下载失败", "Download failed"),
-        message: (reason?.isEmpty == false) ? reason! : AccountSessionLanguage.text("读取下载文件失败", "Failed to read download")
+        title: AccountSessionLanguage.text("Download failed", "Download failed"),
+        message: (reason?.isEmpty == false) ? reason! : AccountSessionLanguage.text("Failed to read download", "Failed to read download")
       )
     default:
       break
@@ -1726,8 +1726,8 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
       guard let data else {
         DispatchQueue.main.async {
           self?.showDownloadMessage(
-            title: AccountSessionLanguage.text("下载失败", "Download failed"),
-            message: AccountSessionLanguage.text("无效的数据下载链接", "Invalid data download link")
+            title: AccountSessionLanguage.text("Download failed", "Download failed"),
+            message: AccountSessionLanguage.text("Invalid data download link", "Invalid data download link")
           )
         }
         return
@@ -1801,7 +1801,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
       AccountSessionCoordinator.shared.emitExternalAuthUnavailable(
         spec: currentSpec,
         reason: AccountSessionLanguage.text(
-          "iOS 内置窗口暂不支持 Google OAuth，请使用 Chrome 登录后导入 Cookie",
+          "Google OAuth is unavailable in embedded iOS WebView. Sign in via Chrome and import cookies.",
           "Google OAuth is unavailable in embedded iOS WebView. Sign in via Chrome and import cookies."
         ),
         url: target.absoluteString
@@ -1846,7 +1846,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
     popupWebView = popup
     popupCommitted = false
     popupDomainLabel.text = navigationAction.request.url?.host.map { "🔒 \($0)" }
-      ?? AccountSessionLanguage.text("登录窗口", "Sign-in window")
+      ?? AccountSessionLanguage.text("Sign-in window", "Sign-in window")
     return popup
   }
 
@@ -2021,9 +2021,9 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
       const hhmm = pad(d.getHours()) + ':' + pad(d.getMinutes());
       const now = new Date();
       const diffDays = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000);
-      if (diffDays === 0) return '今天 ' + hhmm + ' 重置';
-      if (diffDays === 1) return '明天 ' + hhmm + ' 重置';
-      return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hhmm + ' 重置';
+      if (diffDays === 0) return 'Resets today ' + hhmm;
+      if (diffDays === 1) return 'Resets tomorrow ' + hhmm;
+      return 'Resets ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hhmm;
     };
     const mapHarkSub = (node) => {
       if (!(location.hostname || '').toLowerCase().endsWith('hark.com')) return null;
@@ -2041,19 +2041,19 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
           const monthlyPct = hasMonthly ? Math.max(0, Math.min(100, Math.round((meters.poolUsed / meters.poolLimit) * 100))) : null;
           if (hasDaily) {
             return {
-              planLabel: shortPlan ? (shortPlan + ' · 每日') : '每日上限',
-              planValue: '已使用 ' + dailyPct + '%',
+              planLabel: shortPlan ? (shortPlan + ' · Daily') : 'Daily limit',
+              planValue: 'Used ' + dailyPct + '%',
               planSubtext: formatHarkReset(meters.dailyResetsAt),
               planUsedPercent: dailyPct,
-              extraLabel: hasMonthly ? '每月上限' : null,
-              extraValue: hasMonthly ? ('已使用 ' + monthlyPct + '%') : null,
+              extraLabel: hasMonthly ? 'Monthly limit' : null,
+              extraValue: hasMonthly ? ('Used ' + monthlyPct + '%') : null,
               extraSubtext: hasMonthly ? formatHarkReset(meters.poolResetsAt) : null,
               extraUsedPercent: monthlyPct
             };
           }
           return {
-            planLabel: shortPlan ? (shortPlan + ' · 每月') : '每月上限',
-            planValue: '已使用 ' + monthlyPct + '%',
+            planLabel: shortPlan ? (shortPlan + ' · Monthly') : 'Monthly limit',
+            planValue: 'Used ' + monthlyPct + '%',
             planSubtext: formatHarkReset(meters.poolResetsAt),
             planUsedPercent: monthlyPct,
             extraLabel: null, extraValue: null, extraSubtext: null, extraUsedPercent: null
@@ -2072,7 +2072,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
       if (!('state' in u) && !('percentUsed' in u) && !('percent_used' in u) && !('quotaStatus' in u) && !('quota_status' in u)) return null;
       const subType = s.subscriptionType || s.subscription_type || '';
       const tierName = (s.tier && typeof s.tier.name === 'string' && s.tier.name.trim()) || '';
-      const planLabel = (typeof s.usageRowLabel === 'string' && s.usageRowLabel.trim()) || (typeof s.usage_row_label === 'string' && s.usage_row_label.trim()) || tierName || (subType === 'PAID' ? '订阅版' : subType === 'FREE' ? '免费版' : '基础额度');
+      const planLabel = (typeof s.usageRowLabel === 'string' && s.usageRowLabel.trim()) || (typeof s.usage_row_label === 'string' && s.usage_row_label.trim()) || tierName || (subType === 'PAID' ? 'Subscription' : subType === 'FREE' ? 'Free' : 'Base quota');
       const rawPct = typeof u.percentUsed === 'number' ? u.percentUsed : u.percent_used;
       const qStatus = u.quotaStatus || u.quota_status || '';
       let planUsedPercent = null;
@@ -2082,19 +2082,19 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
         planUsedPercent = 100;
       }
       const rawVal = (typeof s.usageRowValueLabel === 'string' && s.usageRowValueLabel.trim()) || (typeof s.usage_row_value_label === 'string' && s.usage_row_value_label.trim()) || '';
-      const planValue = rawVal || (u.state === 'UNLIMITED' ? '无限额度' : planUsedPercent !== null ? ('已使用 ' + planUsedPercent + '%') : qStatus === 'DEPLETED' ? '已用尽' : '额度充足');
+      const planValue = rawVal || (u.state === 'UNLIMITED' ? 'Unlimited' : planUsedPercent !== null ? ('Used ' + planUsedPercent + '%') : qStatus === 'DEPLETED' ? 'Depleted' : 'Quota available');
       let planSubtext = (typeof s.statusSubtitle === 'string' && s.statusSubtitle.trim()) || (typeof s.status_subtitle === 'string' && s.status_subtitle.trim()) || null;
       const topupVal = (typeof s.topupRowValueLabel === 'string' && s.topupRowValueLabel.trim()) || (typeof s.topup_row_value_label === 'string' && s.topup_row_value_label.trim()) || '';
       const topupBal = typeof s.topupBalance === 'number' ? s.topupBalance : s.topup_balance;
       const topupTot = typeof s.topupTotal === 'number' ? s.topupTotal : s.topup_total;
       let extraLabel = null, extraValue = null, extraSubtext = null, extraUsedPercent = null;
       if (topupVal || (typeof topupTot === 'number' && topupTot > 0)) {
-        extraLabel = (typeof s.topupRowLabel === 'string' && s.topupRowLabel.trim()) || '额外的使用额度';
+        extraLabel = (typeof s.topupRowLabel === 'string' && s.topupRowLabel.trim()) || 'Extra usage quota';
         if (typeof topupTot === 'number' && topupTot > 0 && typeof topupBal === 'number') {
           extraUsedPercent = Math.max(0, Math.min(100, Math.round(((topupTot - topupBal) / topupTot) * 100)));
         }
-        extraValue = topupVal || (extraUsedPercent !== null ? ('已使用 ' + extraUsedPercent + '%') : null);
-        extraSubtext = '从不过期';
+        extraValue = topupVal || (extraUsedPercent !== null ? ('Used ' + extraUsedPercent + '%') : null);
+        extraSubtext = 'Never expires';
       }
       return { planLabel, planValue, planSubtext, planUsedPercent, extraLabel, extraValue, extraSubtext, extraUsedPercent };
     };

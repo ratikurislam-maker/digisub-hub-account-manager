@@ -1,7 +1,7 @@
 {
   "name": "digisub-hub-account-manager",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "homepage": "https://github.com/ratikurislam-maker/digisub-hub-account-manager",
   "type": "module",
   "scripts": {

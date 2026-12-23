@@ -170,7 +170,7 @@ let messages = []; // { id, role: 'user'|'assistant'|'error', label, text, steps
 const $ = (sel) => document.querySelector(sel);
 
 function tr(key) {
-  return I18N[lang][key] || I18N.zh[key] || key;
+  return I18N[lang]?.[key] || I18N.en[key] || key;
 }
 
 function applyLanguage() {

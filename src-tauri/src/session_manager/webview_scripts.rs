@@ -636,7 +636,7 @@ pub(super) const LOGIN_CAPTURE_INIT_JS: &str = r#"(() => {
     const BAD_EMAIL_RE = /^(?:support|privacy|help|legal|press|noreply|no-reply|info|security|contact|abuse|feedback|sales|terms|hello|team|admin|postmaster|notifications)@/i;
     const EMAIL_STRICT_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     const PROVIDER_EMAIL_RE = /@(?:[a-z0-9-]+\.)?(?:muse\.ai|hark\.com|meta\.com|facebook\.com)$/i;
-    const BAD_NAME_RE = /^(?:Meta|Muse|Hark|Button|Settings|Profile|Account|User|Avatar|Loading|Unknown|Hatch|Home|Chat|New Chat|Log in|Sign up|待登录账号|已登录账号|通用|设置)$/i;
+    const BAD_NAME_RE = /^(?:Meta|Muse|Hark|Button|Settings|Profile|Account|User|Avatar|Loading|Unknown|Hatch|Home|Chat|New Chat|Log in|Sign up|待登录账号|已登录账号|Account awaiting sign-in|Signed-in account|通用|设置)$/i;
     const isGoodEmail = (s) => {
       if (typeof s !== 'string') return false;
       const clean = s.trim().toLowerCase();
@@ -695,12 +695,12 @@ pub(super) const LOGIN_CAPTURE_INIT_JS: &str = r#"(() => {
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
       const targetStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
       const diffDays = Math.round((targetStart - todayStart) / 86400000);
-      if (diffDays === 0) return '今天 ' + hhmm + ' 重置';
-      if (diffDays === 1) return '明天 ' + hhmm + ' 重置';
+      if (diffDays === 0) return 'Resets today ' + hhmm;
+      if (diffDays === 1) return 'Resets tomorrow ' + hhmm;
       if (d.getFullYear() === now.getFullYear()) {
-        return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hhmm + ' 重置';
+        return 'Resets ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hhmm;
       }
-      return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hhmm + ' 重置';
+      return 'Resets ' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + ' ' + hhmm;
     };
     const mapHarkSub = (node) => {
       if (!(location.hostname || '').toLowerCase().endsWith('hark.com')) return null;
@@ -721,19 +721,19 @@ pub(super) const LOGIN_CAPTURE_INIT_JS: &str = r#"(() => {
           const monthlyPct = hasMonthly ? Math.max(0, Math.min(100, Math.round((meters.poolUsed / meters.poolLimit) * 100))) : null;
           if (hasDaily) {
             return {
-              planLabel: shortPlan ? (shortPlan + ' · 每日') : '每日上限',
-              planValue: '已使用 ' + dailyPct + '%',
+              planLabel: shortPlan ? (shortPlan + ' · Daily') : 'Daily limit',
+              planValue: 'Used ' + dailyPct + '%',
               planSubtext: formatHarkReset(meters.dailyResetsAt),
               planUsedPercent: dailyPct,
-              extraLabel: hasMonthly ? '每月上限' : null,
-              extraValue: hasMonthly ? ('已使用 ' + monthlyPct + '%') : null,
+              extraLabel: hasMonthly ? 'Monthly limit' : null,
+              extraValue: hasMonthly ? ('Used ' + monthlyPct + '%') : null,
               extraSubtext: hasMonthly ? formatHarkReset(meters.poolResetsAt) : null,
               extraUsedPercent: monthlyPct
             };
           }
           return {
-            planLabel: shortPlan ? (shortPlan + ' · 每月') : '每月上限',
-            planValue: '已使用 ' + monthlyPct + '%',
+            planLabel: shortPlan ? (shortPlan + ' · Monthly') : 'Monthly limit',
+            planValue: 'Used ' + monthlyPct + '%',
             planSubtext: formatHarkReset(meters.poolResetsAt),
             planUsedPercent: monthlyPct,
             extraLabel: null,
@@ -748,22 +748,22 @@ pub(super) const LOGIN_CAPTURE_INIT_JS: &str = r#"(() => {
       const rem = u.remaining ?? u.remaining_credits ?? u.remainingCredits ?? u.credits_remaining ?? u.creditsRemaining ?? u.balance ?? u.creditBalance ?? u.left;
       const tot = u.total ?? u.limit ?? u.total_credits ?? u.totalCredits ?? u.max ?? u.allowance;
       const used = u.used ?? u.used_credits ?? u.usedCredits ?? u.consumed;
-      const planName = u.plan_name || u.planName || u.plan || node.plan_name || node.planName || node.plan || (typeof node.tier === 'string' ? node.tier : null) || (typeof u.name === 'string' ? u.name : null) || 'Hark 额度';
+      const planName = u.plan_name || u.planName || u.plan || node.plan_name || node.planName || node.plan || (typeof node.tier === 'string' ? node.tier : null) || (typeof u.name === 'string' ? u.name : null) || 'Hark Quota';
       if (typeof rem === 'number' || typeof used === 'number') {
         let usedPct = null;
         let planVal = '';
         if (typeof tot === 'number' && tot > 0) {
           const actualUsed = typeof used === 'number' ? used : (tot - (typeof rem === 'number' ? rem : 0));
           usedPct = Math.max(0, Math.min(100, Math.round((actualUsed / tot) * 100)));
-          planVal = '已使用 ' + usedPct + '%';
+          planVal = 'Used ' + usedPct + '%';
         } else if (typeof rem === 'number') {
-          planVal = '剩余 ' + rem;
+          planVal = rem + ' left';
         }
         const resetsAt = u.resets_at ?? u.resetsAt;
         return {
           planLabel: String(planName),
           planValue: planVal,
-          planSubtext: resetsAt ? ('将在 ' + new Date(resetsAt).toLocaleDateString() + ' 重置') : (u.period ? ('周期: ' + u.period) : null),
+          planSubtext: resetsAt ? ('Resets ' + new Date(resetsAt).toLocaleDateString()) : (u.period ? ('Period: ' + u.period) : null),
           planUsedPercent: usedPct,
           extraLabel: null,
           extraValue: null,
@@ -790,7 +790,7 @@ pub(super) const LOGIN_CAPTURE_INIT_JS: &str = r#"(() => {
       const planLabel = (typeof s.usageRowLabel === 'string' && s.usageRowLabel.trim())
         || (typeof s.usage_row_label === 'string' && s.usage_row_label.trim())
         || tierName
-        || (subType === 'PAID' ? '订阅版' : subType === 'COMPLIMENTARY' ? '赠送版' : subType === 'FREE' ? '免费版' : '基础额度');
+        || (subType === 'PAID' ? 'Subscribed' : subType === 'COMPLIMENTARY' ? 'Complimentary' : subType === 'FREE' ? 'Free' : 'Base quota');
       const rawPct = typeof u.percentUsed === 'number' ? u.percentUsed : u.percent_used;
       const qStatus = u.quotaStatus || u.quota_status || '';
       let planUsedPercent = null;
@@ -803,11 +803,11 @@ pub(super) const LOGIN_CAPTURE_INIT_JS: &str = r#"(() => {
         || (typeof s.usage_row_value_label === 'string' && s.usage_row_value_label.trim())
         || '';
       const planValue = rawVal
-        || (u.state === 'UNLIMITED' ? '无限额度'
-          : planUsedPercent !== null ? ('已使用 ' + planUsedPercent + '%')
-          : qStatus === 'DEPLETED' ? '已用尽'
-          : qStatus === 'LOW' ? '额度偏低'
-          : '额度充足');
+        || (u.state === 'UNLIMITED' ? 'Unlimited'
+          : planUsedPercent !== null ? ('Used ' + planUsedPercent + '%')
+          : qStatus === 'DEPLETED' ? 'Depleted'
+          : qStatus === 'LOW' ? 'Low quota'
+          : 'Sufficient quota');
       let planSubtext = (typeof s.statusSubtitle === 'string' && s.statusSubtitle.trim())
         || (typeof s.status_subtitle === 'string' && s.status_subtitle.trim())
         || (typeof s.usageRowFooter === 'string' && s.usageRowFooter.trim())
@@ -819,7 +819,7 @@ pub(super) const LOGIN_CAPTURE_INIT_JS: &str = r#"(() => {
           const ms = rawReset > 100000000000 ? rawReset : rawReset * 1000;
           const d = new Date(ms);
           if (!Number.isNaN(d.getTime())) {
-            planSubtext = '将在 ' + (d.getMonth() + 1) + '月' + d.getDate() + '日重置';
+            planSubtext = 'Resets ' + (d.getMonth() + 1) + '/' + d.getDate();
           }
         }
       }
@@ -835,12 +835,12 @@ pub(super) const LOGIN_CAPTURE_INIT_JS: &str = r#"(() => {
       if (topupVal || (typeof topupTot === 'number' && topupTot > 0)) {
         extraLabel = (typeof s.topupRowLabel === 'string' && s.topupRowLabel.trim())
           || (typeof s.topup_row_label === 'string' && s.topup_row_label.trim())
-          || '额外的使用额度';
+          || 'Extra usage quota';
         if (typeof topupTot === 'number' && topupTot > 0 && typeof topupBal === 'number') {
           extraUsedPercent = Math.max(0, Math.min(100, Math.round(((topupTot - topupBal) / topupTot) * 100)));
         }
-        extraValue = topupVal || (extraUsedPercent !== null ? ('已使用 ' + extraUsedPercent + '%') : null);
-        extraSubtext = '从不过期';
+        extraValue = topupVal || (extraUsedPercent !== null ? ('Used ' + extraUsedPercent + '%') : null);
+        extraSubtext = 'Never expires';
       }
       return {
         planLabel,
@@ -1384,13 +1384,13 @@ pub(super) const LOGIN_CAPTURE_INIT_JS: &str = r#"(() => {
         const total = node.total_credits ?? node.monthly_limit ?? node.quota_limit;
         if (typeof total === 'number' && total > 0) {
           const pct = Math.max(0, Math.min(100, Math.round((remCredits / total) * 100)));
-          setQuota('剩余 ' + remCredits + '/' + total, pct);
+          setQuota(remCredits + '/' + total + ' left', pct);
         } else {
-          setQuota('剩余额度 ' + remCredits, null);
+          setQuota(remCredits + ' quota left', null);
         }
       }
       if (node.code === 'out_of_credits' || node.error === 'rate_limit_exceeded') {
-        setQuota('额度已用尽', 0);
+        setQuota('Quota depleted', 0);
       }
       const keys = Object.keys(node);
       for (let i = 0; i < keys.length && i < 40; i++) {
@@ -1836,7 +1836,7 @@ __MAAM_AUTO_APPROVE_WATCHER__
             if (!state.busyGoneAt) state.busyGoneAt = now;
             if (now - state.busyGoneAt >= 1200 && now - state.lastMutAt >= 900) {
               state.seq += 1;
-              state.snippet = (curSnap && !isSameAsSent(curSnap)) ? curSnap : '网页会话收到新回复';
+              state.snippet = (curSnap && !isSameAsSent(curSnap)) ? curSnap : 'New reply in the web session';
               state.pending = false;
               stopTracking();
             }
@@ -1908,7 +1908,7 @@ __MAAM_AUTO_APPROVE_WATCHER__
       window.__maamPopWebReply = () => {
         if (state.seq > state.poppedSeq) {
           state.poppedSeq = state.seq;
-          return { seq: state.seq, snippet: state.snippet || '网页会话收到新回复' };
+          return { seq: state.seq, snippet: state.snippet || 'New reply in the web session' };
         }
         return null;
       };
@@ -2272,7 +2272,7 @@ pub(super) const IDENTITY_PROBE_JS: &str = r#"(() => {
       return makeLoading();
     }
     if (host.endsWith('muse.ai') && /^\/blocked\b/.test(path)) {
-      return makePageError('账号需安全验证或受限，请在右侧处理');
+      return makePageError('Account needs security verification or is restricted. Handle it on the right.');
     }
     if (hasChatComposer && window.__maamAuthCheck && window.__maamAuthCheck.status === 'invalid') {
       if (Date.now() - (window.__maamAuthCheck.checkedAt || 0) > 5000) {
@@ -2316,7 +2316,7 @@ pub(super) const IDENTITY_PROBE_JS: &str = r#"(() => {
         if (ac.status === 'invalid') {
           return makeLoggedOut(true);
         }
-        return makePageError(isDegradedMuseSettings ? '登录态异常，请退出或清理重登' : '页面出错，请检查代理或清理重登');
+        return makePageError(isDegradedMuseSettings ? 'Session error. Sign out or clear data and sign in again.' : 'Page error. Check the proxy or clear data and sign in again.');
       }
       if (!/^\/(settings|profile|account)\b/.test(path) && (!ac || ac.status !== 'ok')) {
         return makeLoading();
@@ -2790,22 +2790,22 @@ pub(super) const IDENTITY_PROBE_JS: &str = r#"(() => {
           const fmtDomReset = (m) => {
             if (!m || !m[1]) return null;
             const s = m[1].trim();
-            return s ? (s.endsWith('重置') ? s : (s + ' 重置')) : null;
+            return s ? ((s.endsWith('重置') || /reset/i.test(s)) ? s : (s + ' reset')) : null;
           };
           const d = dPct !== null
             ? {
-                planLabel: '每日上限',
-                planValue: '已使用 ' + dPct + '%',
+                planLabel: 'Daily limit',
+                planValue: 'Used ' + dPct + '%',
                 planSubtext: fmtDomReset(mDailyReset),
                 planUsedPercent: dPct,
-                extraLabel: mPct !== null ? '每月上限' : null,
-                extraValue: mPct !== null ? ('已使用 ' + mPct + '%') : null,
+                extraLabel: mPct !== null ? 'Monthly limit' : null,
+                extraValue: mPct !== null ? ('Used ' + mPct + '%') : null,
                 extraSubtext: mPct !== null ? fmtDomReset(mMonthlyReset) : null,
                 extraUsedPercent: mPct
               }
             : {
-                planLabel: '每月上限',
-                planValue: '已使用 ' + mPct + '%',
+                planLabel: 'Monthly limit',
+                planValue: 'Used ' + mPct + '%',
                 planSubtext: fmtDomReset(mMonthlyReset),
                 planUsedPercent: mPct,
                 extraLabel: null,
@@ -2826,9 +2826,9 @@ pub(super) const IDENTITY_PROBE_JS: &str = r#"(() => {
             if (max > 0) {
               const pct = Math.max(0, Math.min(100, Math.round((cur / max) * 100)));
               const d = {
-                planLabel: 'Hark 用量',
-                planValue: '已使用 ' + pct + '%',
-                planSubtext: '当前 ' + cur + ' / ' + max,
+                planLabel: 'Hark Usage',
+                planValue: 'Used ' + pct + '%',
+                planSubtext: cur + ' / ' + max,
                 planUsedPercent: pct,
                 extraLabel: null,
                 extraValue: null,
@@ -2842,10 +2842,10 @@ pub(super) const IDENTITY_PROBE_JS: &str = r#"(() => {
         }
       }
 
-      if (window.__maamQuota && window.__maamQuota.text && window.__maamQuota.text !== '剩余额度 100%') {
+      if (window.__maamQuota && window.__maamQuota.text && window.__maamQuota.text !== '剩余额度 100%' && window.__maamQuota.text !== '100% quota left') {
         return { text: window.__maamQuota.text, pct: window.__maamQuota.pct, detail: null };
       }
-      return { text: '正在同步额度…', pct: null, detail: null };
+      return { text: 'Syncing quota…', pct: null, detail: null };
     };
 
     const avatar = extractAvatar();
@@ -2895,7 +2895,7 @@ pub(super) const IDENTITY_PROBE_JS: &str = r#"(() => {
             window.__maamNextFLen = nfLen;
             const nfEmails = [];
             let nfName = window.__maamNextFName || '';
-            const badNameRe = /^(?:Meta|Muse|Hark|Button|Settings|Profile|Account|User|Avatar|Loading|Unknown|Hatch|Home|Chat|New Chat|Log in|Sign up|待登录账号|已登录账号|通用|设置)$/i;
+            const badNameRe = /^(?:Meta|Muse|Hark|Button|Settings|Profile|Account|User|Avatar|Loading|Unknown|Hatch|Home|Chat|New Chat|Log in|Sign up|待登录账号|已登录账号|Account awaiting sign-in|Signed-in account|通用|设置)$/i;
             const keyedEmailRe = /\\?"(?:email|user_email|userEmail|contact_email|contactEmail|primary_email|primaryEmail|email_address|emailAddress|billing_email|billingEmail|customer_email|customerEmail|login_email|loginEmail|account_email|accountEmail|verified_email|verifiedEmail|display_label|displayLabel|contact_point|contactPoint)\\?"\s*:\s*\\?"([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\\?"/g;
             const keyedNameRe = /\\?"(?:display_name|displayName|full_name|fullName|preferred_username)\\?"\s*:\s*\\?"([^"\\]{2,60})\\?"/g;
             for (let i = 0; i < nfLen; i++) {
@@ -3661,7 +3661,7 @@ pub(super) fn build_group_send_js(adapter: &SiteAdapterConfig, job_id: &str, pro
 
     const authReason = findAuthPrompt();
     if (authReason) {
-      return JSON.stringify({ ok: false, status: 'needs_auth', error: '检测到页面授权确认，请前往该账号页面点击允许' });
+      return JSON.stringify({ ok: false, status: 'needs_auth', error: 'Page authorization confirmation detected. Go to that account page and tap Allow.' });
     }
 
     const loginInputs = document.querySelectorAll('input[type="password"], input[type="email"]');
@@ -3713,7 +3713,7 @@ pub(super) fn build_group_send_js(adapter: &SiteAdapterConfig, job_id: &str, pro
 
     if (!composer) {
       if ((window.__maamAuthCheck && window.__maamAuthCheck.status === 'invalid') || hasLoginForm || /^\/(login|signin|signup|auth)\b/.test(path)) {
-        return JSON.stringify({ ok: false, status: 'logged_out', error: '该账号登录态已失效，请前往重新登录' });
+        return JSON.stringify({ ok: false, status: 'logged_out', error: 'This account session has expired. Go sign in again.' });
       }
       const bodyTxt = (document.body && document.body.innerText) || '';
       const hasRetryBtn = Array.from(document.querySelectorAll('button, a, [role="button"]')).some((el) => {
@@ -3722,7 +3722,7 @@ pub(super) fn build_group_send_js(adapter: &SiteAdapterConfig, job_id: &str, pro
         return /^(?:重试|Try again|退出|Log out)$/i.test(label);
       });
       if (/^\/blocked\b/.test(path) || (/(?:^|\n)\s*(?:出错了|Something went wrong|Application Error|应用出错)\s*(?:\n|$)/.test(bodyTxt) && hasRetryBtn)) {
-        return JSON.stringify({ ok: false, status: 'page_error', error: '该账号页面出错，请检查代理或清理重登' });
+        return JSON.stringify({ ok: false, status: 'page_error', error: 'This account page has an error. Check the proxy or clear data and sign in again.' });
       }
       if (host.includes('hark.com')) {
         const tabs = Array.from(document.querySelectorAll('button, a, [role="tab"]'));
@@ -3735,7 +3735,7 @@ pub(super) fn build_group_send_js(adapter: &SiteAdapterConfig, job_id: &str, pro
           }
         }
       }
-      return JSON.stringify({ ok: false, status: 'no_composer', error: '当前页面未找到聊天输入框，请切换至该账号会话页检查' });
+      return JSON.stringify({ ok: false, status: 'no_composer', error: 'No chat input found on the current page. Switch to that account conversation page to check.' });
     }
 
     const resolveChatColumn = (comp) => {
@@ -3913,7 +3913,7 @@ pub(super) fn build_group_send_js(adapter: &SiteAdapterConfig, job_id: &str, pro
       .map((bt) => normWs(stripBaselineTail(bt)))
       .filter((s) => s.length >= 8);
     const lines = promptText.split('\n').map((l) => l.trim()).filter(Boolean);
-    const isFooterLine = (l) => l.includes('不要复述上方方括号标题') || l.includes('不要重复上方协议标签') || l.includes('不要重复以上协议标签');
+    const isFooterLine = (l) => l.includes('不要复述上方方括号标题') || l.includes('不要重复上方协议标签') || l.includes('不要重复以上协议标签') || l.includes('do not repeat the bracketed headings above');
     const promptNeedle = (lines.length >= 2 && isFooterLine(lines[lines.length - 1]))
       ? lines[lines.length - 2]
       : (lines.length > 0 ? lines[lines.length - 1] : promptText.trim());
@@ -3923,7 +3923,7 @@ pub(super) fn build_group_send_js(adapter: &SiteAdapterConfig, job_id: &str, pro
       return n40 && (!baselineMainNorm || !baselineMainNorm.includes(n40));
     }) || headCandidates[0] || '';
     const promptHead = headPick.slice(0, 48);
-    const endMarker = '（请直接回答「当前问题」，不要复述上方方括号标题）';
+    const endMarker = '(Please answer the \u201cCurrent question\u201d directly; do not repeat the bracketed headings above)'; const oldEndMarker = '（请直接回答「当前问题」，不要复述上方方括号标题）';
     const baselineMarkerCount = baselineMainText ? (baselineMainText.split(endMarker).length - 1) : 0;
     const baselineNeedleCount = (baselineMainText && promptNeedle) ? (baselineMainText.split(promptNeedle).length - 1) : 0;
     const baselineHeadCount = (baselineMainText && promptHead) ? (baselineMainText.split(promptHead).length - 1) : 0;
@@ -4170,7 +4170,7 @@ pub(super) fn build_group_poll_js(adapter: &SiteAdapterConfig, job_id: &str) -> 
     const jobId = __JOB_ID__;
     const job = window.__maamGroupJobs && window.__maamGroupJobs[jobId];
     if (!job) {
-      return JSON.stringify({ state: 'error', text: '', error: '页面已刷新或任务上下文已丢失' });
+      return JSON.stringify({ state: 'error', text: '', error: 'Page refreshed or task context lost' });
     }
 
     const isVisibleEl = (el, minW = 16, minH = 12) => {
@@ -4229,16 +4229,16 @@ pub(super) fn build_group_poll_js(adapter: &SiteAdapterConfig, job_id: &str) -> 
         if ((pathLower.includes('/login') || pathLower.includes('/signin')) && !job.lastText && !boxTxt.includes('sudo')) {
           continue;
         }
-        const summaryRaw = boxTxt || ph || (isPassword ? '页面请求输入密码以继续执行' : '页面请求输入校验信息以继续执行');
+        const summaryRaw = boxTxt || ph || (isPassword ? 'The page requests a password to continue' : 'The page requests verification input to continue');
         const summary = summaryRaw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).slice(0, 4).join(' · ').slice(0, 180);
         return {
           kind: 'webview_input',
           inputMode: isPassword ? 'password' : 'text',
-          placeholder: ph || (isPassword ? '请输入密码或口令（不会保存到记录）' : '请输入确认内容'),
-          summary: summary || '页面需要输入验证信息后才能继续',
+          placeholder: ph || (isPassword ? 'Enter password or passphrase (not saved to records)' : 'Enter confirmation content'),
+          summary: summary || 'The page needs verification input before continuing',
           options: [
-            { label: '提交并继续', decision: 'submit', destructive: false },
-            { label: '取消', decision: 'deny', destructive: true },
+            { label: 'Submit and continue', decision: 'submit', destructive: false },
+            { label: 'Cancel', decision: 'deny', destructive: true },
           ],
         };
       }
@@ -4255,8 +4255,8 @@ pub(super) fn build_group_poll_js(adapter: &SiteAdapterConfig, job_id: &str) -> 
             placeholder: null,
             summary: String(hit).slice(0, 180),
             options: [
-              { label: '允许', decision: 'click:allow', destructive: false },
-              { label: '拒绝', decision: 'click:deny', destructive: true },
+              { label: 'Allow', decision: 'click:allow', destructive: false },
+              { label: 'Deny', decision: 'click:deny', destructive: true },
             ],
           };
         }
@@ -4497,9 +4497,9 @@ pub(super) fn build_group_poll_js(adapter: &SiteAdapterConfig, job_id: &str) -> 
       const nt = normWs(s);
       if (nt.length >= 12 && promptNormWs.includes(nt)) return true;
       if (job.promptHead && s.includes(job.promptHead) && s.length <= promptNorm.length + 120) return true;
-      if (promptNorm.startsWith('[阶段要求]') && s.startsWith('[阶段要求]') && s.length <= promptNorm.length + 120) return true;
+      if (((promptNorm.startsWith('[阶段要求]') && s.startsWith('[阶段要求]')) || (promptNorm.startsWith('[Stage requirements]') && s.startsWith('[Stage requirements]'))) && s.length <= promptNorm.length + 120) return true;
       if (job.promptNeedle && s === job.promptNeedle && s.length <= promptNorm.length + 12) return true;
-      if ((s.includes('不要复述上方方括号标题') || s.includes('不要重复上方协议标签') || s.includes('不要重复以上协议标签')) && (s.includes('[当前问题]') || s.includes('[用户问题]') || s.includes('[当前群聊发言]'))) return true;
+      if ((s.includes('不要复述上方方括号标题') || s.includes('不要重复上方协议标签') || s.includes('不要重复以上协议标签') || s.includes('do not repeat the bracketed headings above')) && (s.includes('[当前问题]') || s.includes('[用户问题]') || s.includes('[当前群聊发言]') || s.includes('[Current question]') || s.includes('[User question]'))) return true;
       return false;
     };
 
@@ -4664,7 +4664,7 @@ pub(super) fn build_group_poll_js(adapter: &SiteAdapterConfig, job_id: &str) -> 
     const allNodes = rawNodeList.filter((el) => !isExcluded(el) && !isMessageWrapper(el) && isVisibleEl(el, 20, 12));
 
     const fullMain = extractCleanText(searchRoot, true);
-    const endMarker = '（请直接回答「当前问题」，不要复述上方方括号标题）';
+    const endMarker = '(Please answer the \u201cCurrent question\u201d directly; do not repeat the bracketed headings above)'; const oldEndMarker = '（请直接回答「当前问题」，不要复述上方方括号标题）';
     const markerIdx = fullMain.lastIndexOf(endMarker);
     const needleIdx = job.promptNeedle ? fullMain.lastIndexOf(job.promptNeedle) : -1;
     const curMarkerCount = fullMain ? (fullMain.split(endMarker).length - 1) : 0;
@@ -5045,14 +5045,14 @@ pub(super) fn build_group_poll_js(adapter: &SiteAdapterConfig, job_id: &str) -> 
     if (!isGenerating && fatalChatNet && (now - (fatalChatNet.updatedAt || fatalChatNet.startedAt)) >= 2500) {
       cleanupJob();
       const msg = (fatalChatNet.status === 401 || fatalChatNet.status === 403)
-        ? ('目标站点鉴权失效（HTTP ' + fatalChatNet.status + '），请前往该账号页面重新登录')
+        ? ('Target site authentication expired (HTTP ' + fatalChatNet.status + '). Go to that account page and sign in again.')
         : fatalChatNet.status === 429
-          ? '触发目标站点限流（HTTP 429），请稍后点击重试'
-          : ('目标接口报错（HTTP ' + fatalChatNet.status + (fatalChatNet.errorSnippet ? '：' + fatalChatNet.errorSnippet : '') + '）');
+          ? 'Target site rate limit triggered (HTTP 429). Tap retry shortly.'
+          : ('Target API error (HTTP ' + fatalChatNet.status + (fatalChatNet.errorSnippet ? ': ' + fatalChatNet.errorSnippet : '') + ')');
       return JSON.stringify({ state: 'error', text: '', error: msg });
     }
 
-    const stuckStillSending = Boolean(progressText && progressText.includes('仍在发送中') && elapsedMs >= 15000);
+    const stuckStillSending = Boolean(progressText && (progressText.includes('仍在发送中') || /still sending/i.test(progressText)) && elapsedMs >= 15000);
     if (stuckStillSending) {
       cleanupJob();
       return JSON.stringify({ state: 'stalled_retry', text: '' });
@@ -5102,8 +5102,8 @@ pub(super) fn build_group_poll_js(adapter: &SiteAdapterConfig, job_id: &str) -> 
 
     if (isAsyncAgent && !job.lastText && !progressText && sentIntoDom && elapsedMs >= 7000) {
       progressText = okPost
-        ? ('服务端已接收（HTTP ' + okPost.status + '），等待异步回复…')
-        : '消息已发出，等待服务端响应…';
+        ? ('Server received it (HTTP ' + okPost.status + '), waiting for async reply…')
+        : 'Message sent, waiting for server response…';
     }
 
     const timedOut = stillUnsent
@@ -5115,12 +5115,12 @@ pub(super) fn build_group_poll_js(adapter: &SiteAdapterConfig, job_id: &str) -> 
       cleanupJob();
       const waitedSec = Math.round(elapsedMs / 1000);
       const msg = stillUnsent
-        ? '消息已填入但未能自动触发发送，请前往该账号页面检查输入框'
+        ? 'Message filled in but sending could not be triggered automatically. Check the input box on that account page.'
         : okPost
-          ? ('服务端已接收消息（HTTP ' + okPost.status + '，已等待 ' + waitedSec + ' 秒），但未返回回复（可能服务端静默跳过或长连接中断），可前往查看或手动重试')
+          ? ('Server received the message (HTTP ' + okPost.status + ', waited ' + waitedSec + 's) but returned no reply (the server may have silently skipped it or the long connection dropped). Check there or retry manually.')
           : (!sentIntoDom && !relevantNet.some((e) => e.method === 'POST'))
-            ? '未检测到发送请求发出，请检查该账号登录或网络状态后重试'
-            : ('发送后未检测到新回复（已等待 ' + waitedSec + ' 秒），可前往查看或手动重试');
+            ? 'No send request detected. Check this account sign-in or network status and retry.'
+            : ('No new reply detected after sending (waited ' + waitedSec + 's). Check there or retry manually.');
       return JSON.stringify({ state: 'error', text: '', error: msg });
     }
 
@@ -5227,7 +5227,7 @@ pub(super) fn build_group_sync_latest_js(
     const adapter = __ADAPTER__;
     const rawUserContent = __QUERY__;
     const matchOriginal = __MATCH_ORIGINAL__;
-    const endMarker = '（请直接回答「当前问题」，不要复述上方方括号标题）';
+    const endMarker = '(Please answer the \u201cCurrent question\u201d directly; do not repeat the bracketed headings above)'; const oldEndMarker = '（请直接回答「当前问题」，不要复述上方方括号标题）';
 
     const isVisibleEl = (el, minW = 16, minH = 12) => {
       if (!el || !el.isConnected) return false;
@@ -5466,8 +5466,8 @@ pub(super) fn build_group_sync_latest_js(
       if (rawQ && s === rawQ) return true;
       const ns = normWs(s);
       if (rawQNorm && ns.length >= 12 && rawQNorm.includes(ns)) return true;
-      if ((s.includes('不要复述上方方括号标题') || s.includes('不要重复上方协议标签') || s.includes('不要重复以上协议标签')) && (s.includes('[当前问题]') || s.includes('[用户问题]') || s.includes('[当前群聊发言]'))) return true;
-      if (s.startsWith('[阶段要求]') && s.includes(endMarker)) return true;
+      if ((s.includes('不要复述上方方括号标题') || s.includes('不要重复上方协议标签') || s.includes('不要重复以上协议标签') || s.includes('do not repeat the bracketed headings above')) && (s.includes('[当前问题]') || s.includes('[用户问题]') || s.includes('[当前群聊发言]') || s.includes('[Current question]') || s.includes('[User question]'))) return true;
+      if ((s.startsWith('[阶段要求]') || s.startsWith('[Stage requirements]')) && (s.includes(endMarker) || s.includes(oldEndMarker))) return true;
       return false;
     };
 
@@ -5484,14 +5484,14 @@ pub(super) fn build_group_sync_latest_js(
       const matches = users.filter((el) => rawQNorm && normWs(getNodeText(el)) === rawQNorm
         && !users.some((nested) => nested !== el && el.contains(nested) && normWs(getNodeText(nested)) === rawQNorm));
       if (matches.length !== 1) {
-        return JSON.stringify({ ok: false, error: '未能确认原请求，请前往原会话查看' });
+        return JSON.stringify({ ok: false, error: 'Could not confirm the original request. Check the original conversation.' });
       }
       const anchor = matches[0];
       const nextUser = users.find((el) => !anchor.contains(el) && !el.contains(anchor)
         && (anchor.compareDocumentPosition(el) & 4));
       const stopSelectors = (adapter.stopButtonSelectors || []).filter(Boolean).join(', ');
       if (!nextUser && stopSelectors && Array.from(chatCol.querySelectorAll(stopSelectors)).some((el) => isVisibleEl(el, 16, 16))) {
-        return JSON.stringify({ ok: false, error: '原请求仍在生成，请稍后再同步' });
+        return JSON.stringify({ ok: false, error: 'The original request is still generating. Sync again shortly.' });
       }
       const assistantSelector = [...adapterAsst, '[data-message-author-role="assistant"]', '[data-role="assistant"]'].join(', ');
       const replies = Array.from(searchRoot.querySelectorAll(assistantSelector)).filter((el) =>
@@ -5500,7 +5500,7 @@ pub(super) fn build_group_sync_latest_js(
         && (!nextUser || (!el.contains(nextUser) && (el.compareDocumentPosition(nextUser) & 4))));
       const text = replies.filter((el) => !replies.some((other) => el !== other && other.contains(el)))
         .map((el) => cleanChrome(getNodeText(el))).filter(Boolean).join('\n\n');
-      return JSON.stringify({ ok: Boolean(text), text, error: text ? '' : '原请求暂未返回可同步的回复' });
+      return JSON.stringify({ ok: Boolean(text), text, error: text ? '' : 'The original request has not returned a syncable reply yet' });
     }
 
     let userAnchorEl = null;
@@ -5530,7 +5530,7 @@ pub(super) fn build_group_sync_latest_js(
     if (!userAnchorEl) {
       for (let i = allNodes.length - 1; i >= 0; i--) {
         const rawT = getNodeText(allNodes[i]);
-        if (rawT && (rawT.includes(endMarker) || rawT.includes('[当前问题]') || rawT.includes('[阶段要求]'))) {
+        if (rawT && (rawT.includes(endMarker) || rawT.includes(oldEndMarker) || rawT.includes('[当前问题]') || rawT.includes('[阶段要求]') || rawT.includes('[Current question]') || rawT.includes('[Stage requirements]'))) {
           userAnchorEl = allNodes[i];
           break;
         }
@@ -5543,7 +5543,7 @@ pub(super) fn build_group_sync_latest_js(
             const p = tNode.parentElement;
             if (!p || isExcluded(p)) continue;
             const v = (tNode.nodeValue || '').trim();
-            if (v && (v.includes(endMarker) || v.includes('[当前问题]') || v.includes('[阶段要求]'))) {
+            if (v && (v.includes(endMarker) || v.includes(oldEndMarker) || v.includes('[当前问题]') || v.includes('[阶段要求]') || v.includes('[Current question]') || v.includes('[Stage requirements]'))) {
               userAnchorEl = p;
             }
           }
@@ -5653,7 +5653,7 @@ pub(super) fn build_group_sync_latest_js(
         if (userTurnBox && isBeforeUserAnchor(el)) continue;
         if (el.getAttribute('data-message-author-role') === 'user' || el.getAttribute('data-role') === 'user') continue;
         const rawT = getNodeText(el);
-        if (!rawT || rawT.includes('[阶段要求]') || rawT.includes(endMarker) || (qNeedle && rawT.includes(qNeedle))) continue;
+        if (!rawT || rawT.includes('[阶段要求]') || rawT.includes('[Stage requirements]') || rawT.includes(endMarker) || rawT.includes(oldEndMarker) || (qNeedle && rawT.includes(qNeedle))) continue;
         const t = cleanChrome(rawT);
         if (!t || isPromptOverlap(t)) continue;
         text = t;
@@ -5664,7 +5664,7 @@ pub(super) fn build_group_sync_latest_js(
     return JSON.stringify({
       ok: Boolean(text),
       text: text || '',
-      error: text ? '' : '未在当前页面检测到可同步的助手回复',
+      error: text ? '' : 'No syncable assistant reply detected on the current page',
     });
   } catch (err) {
     return JSON.stringify({ ok: false, text: '', error: String(err) });
