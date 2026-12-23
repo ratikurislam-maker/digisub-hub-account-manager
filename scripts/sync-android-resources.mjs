@@ -3,9 +3,9 @@ import { cpSync, readFileSync, writeFileSync } from "node:fs";
 const source = new URL("../src-tauri/icons/android/", import.meta.url);
 const destination = new URL("../src-tauri/gen/android/app/src/main/res/", import.meta.url);
 
-// DigiSub Hub is English-only: the Android app label is always "DigiSub Hub"
+// AI Agent Manager by DigiSub Hub: the Android launcher label is always "AI Agent Manager"
 // and no values-zh resources are generated.
-const appLabel = "DigiSub Hub";
+const appLabel = "AI Agent Manager";
 
 cpSync(source, destination, { recursive: true });
 
