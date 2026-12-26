@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>DigiSub Hub — Banner Panel</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #eef4fc; color: #12233d; }
+  header { background: linear-gradient(90deg, #0b5ed7, #0a7bd6); color: #fff; padding: 18px 20px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; opacity: .92; font-size: 13.5px; }
+  main { max-width: 860px; margin: 0 auto; padding: 18px 14px 90px; }
+  .card { background: #fff; border: 1px solid #d7e4f5; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(11,94,215,.06); }
+  .card.inactive { opacity: .62; }
+  label { display: block; font-size: 12.5px; font-weight: 700; color: #33507a; margin: 10px 0 4px; }
+  input[type="text"], input[type="url"], input[type="password"], input[type="number"], input[type="datetime-local"] {
+    width: 100%; padding: 10px 12px; border: 1px solid #c4d6ef; border-radius: 10px; font-size: 15px; background: #fbfdff;
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+  .btn { border: none; border-radius: 11px; padding: 11px 18px; font-size: 15px; font-weight: 700; cursor: pointer; background: #0b5ed7; color: #fff; }
+  .btn.secondary { background: #e3edfb; color: #0b5ed7; }
+  .btn.danger { background: #fde8e8; color: #b42318; }
+  .btn.small { padding: 7px 12px; font-size: 13.5px; border-radius: 9px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .toolbar .spacer { flex: 1; }
+  .banner-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .banner-head strong { font-size: 15.5px; }
+  .badge { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #e3edfb; color: #0b5ed7; }
+  .badge.off { background: #eceff4; color: #667085; }
+  .switch { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; margin: 0; }
+  .switch input { width: 20px; height: 20px; accent-color: #0b5ed7; }
+  .hint { font-size: 12.5px; color: #5b7194; margin-top: 4px; line-height: 1.45; }
+  #status { min-height: 22px; font-size: 14.5px; font-weight: 600; margin: 10px 0; }
+  #status.ok { color: #067647; } #status.err { color: #b42318; }
+  .preview { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 9px 12px; border-radius: 14px;
+             background: linear-gradient(90deg, #0b5ed7, #0a7bd6); color: #fff; min-height: 54px; }
+  .preview img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: rgba(255,255,255,.2); }
+  .preview .t { font-weight: 700; font-size: 13.5px; } .preview .s { font-size: 11.5px; opacity: .92; }
+  .preview .price { margin-left: auto; background: #fff; color: #0b5ed7; font-weight: 800; padding: 4px 10px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+  .hidden { display: none !important; }
+  code { background: #e3edfb; padding: 1px 6px; border-radius: 6px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DigiSub Hub — Banner Panel</h1>
+  <p>Control the offer banners at the bottom of the AI Agent Manager app. Changes apply on next app launch.</p>
+</header>
+<main>
+  <section id="login-card" class="card hidden">
+    <h2 style="margin-top:0">Login</h2>
+    <label for="password">Admin password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Your ADMIN_PASSWORD" />
+    <p class="hint">This is the <code>ADMIN_PASSWORD</code> secret you set in Cloudflare. It stays in this browser tab only.</p>
+    <div style="margin-top:14px"><button id="login-btn" class="btn" type="button">Login</button></div>
+  </section>
+
+  <section id="panel" class="hidden">
+    <div class="toolbar">
+      <button id="add-btn" class="btn secondary" type="button">+ Add banner</button>
+      <button id="save-btn" class="btn" type="button">Save all</button>
+      <span class="spacer"></span>
+      <button id="reload-btn" class="btn secondary small" type="button">Reload</button>
+      <button id="logout-btn" class="btn secondary small" type="button">Logout</button>
+    </div>
+    <p class="hint">Order top-to-bottom = order in the app (use ↑ ↓). Turn a banner off, or set start/expiry dates, to hide it. Saving an empty list hides banners completely. Links and images must start with <code>https://</code>.</p>
+    <div id="list"></div>
+    <div class="toolbar">
+      <button id="add-btn-2" class="btn secondary" type="button">+ Add banner</button>
+      <button id="save-btn-2" class="btn" type="button">Save all</button>
+    </div>
+  </section>
+
+  <div id="status" role="status"></div>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let banners = [];
+
+function password() { return sessionStorage.getItem("banner_panel_password") || ""; }
+function setStatus(text, kind) { const el = $("status"); el.textContent = text; el.className = kind || ""; }
+function esc(value) {
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+async function api(path, options) {
+  const res = await fetch(path, {
+    ...options,
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + password(), ...(options && options.headers) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("Request failed (" + res.status + ")"));
+  return data;
+}
+// ISO string -> value for <input type="datetime-local"> (local time)
+function toLocalInput(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function fromLocalInput(value) {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+function field(index, key, label, type, placeholder) {
+  const b = banners[index];
+  const value = type === "datetime-local" ? toLocalInput(b[key]) : (b[key] ?? "");
+  return `<div><label>${label}</label><input data-i="${index}" data-k="${key}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder || "")}" /></div>`;
+}
+
+function render() {
+  const list = $("list");
+  if (!banners.length) {
+    list.innerHTML = `<div class="card"><strong>No banners.</strong><p class="hint">The app will show no banner. Tap “+ Add banner” to create one, then Save.</p></div>`;
+    return;
+  }
+  list.innerHTML = banners.map((b, i) => `
+    <div class="card ${b.active ? "" : "inactive"}">
+      <div class="banner-head">
+        <strong>#${i + 1} ${esc(b.title_en || b.title_bn || "Untitled")}</strong>
+        <span class="badge ${b.active ? "" : "off"}">${b.active ? "ON" : "OFF"}</span>
+        <span style="flex:1"></span>
+        <button class="btn secondary small" data-move="${i}:-1" type="button" ${i === 0 ? "disabled" : ""}>↑ Up</button>
+        <button class="btn secondary small" data-move="${i}:1" type="button" ${i === banners.length - 1 ? "disabled" : ""}>↓ Down</button>
+        <button class="btn danger small" data-delete="${i}" type="button">Delete</button>
+      </div>
+      <div class="row">
+        ${field(i, "title_bn", "Title (Bangla)", "text", "যেমন: CapCut Pro")}
+        ${field(i, "title_en", "Title (English)", "text", "e.g. CapCut Pro")}
+      </div>
+      <div class="row">
+        ${field(i, "subtitle_bn", "Subtitle (Bangla)", "text", "DigiSub Hub থেকে নিন")}
+        ${field(i, "subtitle_en", "Subtitle (English)", "text", "Get it from DigiSub Hub")}
+      </div>
+      <div class="row">
+        ${field(i, "price_text", "Price badge (optional)", "text", "৳499/month")}
+        ${field(i, "link_url", "Link when tapped (https://…)", "url", "https://facebook.com/digisubhub")}
+      </div>
+      ${field(i, "image_url", "Image URL (optional, https://…)", "url", "https://…/image.png")}
+      <div class="row">
+        ${field(i, "starts_at", "Starts at (optional)", "datetime-local")}
+        ${field(i, "expires_at", "Expires at (optional)", "datetime-local")}
+      </div>
+      <div style="margin-top:14px">
+        <label class="switch"><input data-i="${i}" data-k="active" type="checkbox" ${b.active ? "checked" : ""} /> Show in app</label>
+      </div>
+      <div class="preview">
+        ${b.image_url ? `<img src="${esc(b.image_url)}" alt="" onerror="this.style.display='none'" />` : ""}
+        <div><div class="t">${esc(b.title_bn || b.title_en)}</div><div class="s">${esc(b.subtitle_bn || b.subtitle_en)}</div></div>
+        ${b.price_text ? `<div class="price">${esc(b.price_text)}</div>` : ""}
+      </div>
+    </div>`).join("");
+
+  list.querySelectorAll("input[data-k]").forEach((input) => {
+    input.addEventListener("input", () => {
+      const i = Number(input.dataset.i), k = input.dataset.k;
+      if (k === "active") banners[i].active = input.checked;
+      else if (k === "starts_at" || k === "expires_at") banners[i][k] = fromLocalInput(input.value);
+      else banners[i][k] = input.value;
+      if (k === "active") render();
+    });
+    input.addEventListener("change", () => { if (input.type !== "checkbox") render(); });
+  });
+  list.querySelectorAll("[data-move]").forEach((btn) => btn.addEventListener("click", () => {
+    const [i, delta] = btn.dataset.move.split(":").map(Number);
+    const j = i + delta;
+    if (j < 0 || j >= banners.length) return;
+    [banners[i], banners[j]] = [banners[j], banners[i]];
+    render();
+  }));
+  list.querySelectorAll("[data-delete]").forEach((btn) => btn.addEventListener("click", () => {
+    const i = Number(btn.dataset.delete);
+    if (!confirm("Delete banner #" + (i + 1) + "? (Press Save all to apply)")) return;
+    banners.splice(i, 1);
+    render();
+  }));
+}
+
+async function load() {
+  setStatus("Loading…");
+  const data = await api("/api/admin/banners", { method: "GET" });
+  banners = (data.banners || []).slice().sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  $("login-card").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  render();
+  setStatus(data.seeded ? "Showing the starter banners — edit and press Save all to make them yours." : "Loaded " + banners.length + " banner(s).", "ok");
+}
+
+async function save() {
+  const payload = banners.map((b, i) => ({ ...b, sort_order: i + 1 }));
+  setStatus("Saving…");
+  const data = await api("/api/admin/banners", { method: "PUT", body: JSON.stringify({ banners: payload }) });
+  banners = data.banners || payload;
+  render();
+  setStatus("Saved ✓ The app will show this on next launch.", "ok");
+}
+
+function addBanner() {
+  banners.push({
+    id: "banner-" + Math.random().toString(36).slice(2, 10),
+    title_bn: "", title_en: "", subtitle_bn: "", subtitle_en: "",
+    price_text: "", image_url: "", link_url: "https://facebook.com/digisubhub",
+    active: true, sort_order: banners.length + 1, starts_at: null, expires_at: null,
+  });
+  render();
+  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+}
+
+async function login() {
+  const candidate = $("password").value;
+  if (!candidate) { setStatus("Enter the admin password.", "err"); return; }
+  setStatus("Checking…");
+  try {
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: candidate }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Login failed");
+    sessionStorage.setItem("banner_panel_password", candidate);
+    await load();
+  } catch (err) {
+    setStatus(String(err.message || err), "err");
+  }
+}
+
+$("login-btn").addEventListener("click", login);
+$("password").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
+$("add-btn").addEventListener("click", addBanner);
+$("add-btn-2").addEventListener("click", addBanner);
+$("save-btn").addEventListener("click", () => save().catch((e) => setStatus(String(e.message || e), "err")));
+$("save-btn-2").addEventListener("click", () => save().catch((e) => setStatus(String(e.message || e), "err")));
+$("reload-btn").addEventListener("click", () => load().catch((e) => setStatus(String(e.message || e), "err")));
+$("logout-btn").addEventListener("click", () => {
+  sessionStorage.removeItem("banner_panel_password");
+  banners = [];
+  $("panel").classList.add("hidden");
+  $("login-card").classList.remove("hidden");
+  setStatus("Logged out.");
+});
+
+if (password()) {
+  load().catch(() => {
+    sessionStorage.removeItem("banner_panel_password");
+    $("login-card").classList.remove("hidden");
+    setStatus("Session expired — login again.", "err");
+  });
+} else {
+  $("login-card").classList.remove("hidden");
+}
+</script>
+</body>
+</html>

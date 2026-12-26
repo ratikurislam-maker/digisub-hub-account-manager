@@ -1948,4 +1948,8 @@ export const bangla: Record<string, string> = {
   "Follow our page and stay with us — get updates and offers first": "আমাদের পেজে ফলো করে সঙ্গে থাকুন — নতুন আপডেট ও অফার সবার আগে পাবেন",
   "Follow Page": "পেজে ফলো করুন",
   "Continue": "এগিয়ে যান",
+  "Offers from DigiSub Hub": "DigiSub Hub-এর অফার",
+  "Close offer": "অফার বন্ধ করুন",
+  "View offer: {0}": "অফার দেখুন: {0}",
+  "Show offer {0}": "{0} নম্বর অফার দেখান",
 };

@@ -1875,4 +1875,8 @@ export const english = {
   "排名不分先后，名单持续更新中；头像与昵称从远端配置实时同步。": "In no particular order; this list keeps growing. Avatars and names sync from remote config.",
   "分析技术方案时优先检查边界情况、并发竞争、权限安全与资源占用，明确指出取舍与潜在风险。": "When reviewing a technical plan, check edge cases, concurrency races, permission security and resource usage first, and call out trade-offs and potential risks explicitly.",
   "若共享上下文或前序成员发言存在矛盾、假设漏洞或遗漏，请先指出修正，再给出补充判断。": "If the shared context or earlier members' replies contain contradictions, flawed assumptions or omissions, point them out and correct them first, then add your own assessment.",
+  "Offers from DigiSub Hub": "Offers from DigiSub Hub",
+  "Close offer": "Close offer",
+  "View offer: {0}": "View offer: {0}",
+  "Show offer {0}": "Show offer {0}",
 } as const;

@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { escapeHtml, getLanguage, hasChosenLanguage, setLanguage, t, tBackend, tHtml } from "./i18n";
 import { renderHelpContentHtml } from "./help";
+import { initPromoBanners, renderPromoBannerHtml } from "./banner";
 
 function localizeProviderName(prov: Pick<ProviderInfo, "name"> | null | undefined): string {
   const raw = prov?.name ?? "";
@@ -16177,6 +16178,7 @@ function render(): void {
             <div class="lg-blob lg-blob-3"></div>
           </div>
           ${renderGroupRightStage(snapshot)}
+          ${renderPromoBannerHtml("mobile")}
           ${renderDesktopNoticeToast(snapshot)}
           ${renderDownloadToast()}
           ${renderModal(snapshot, provider)}
@@ -16199,6 +16201,7 @@ function render(): void {
             <div class="lg-blob lg-blob-3"></div>
           </div>
           <div class="mobile-im-body">${mobileBodyHtml}</div>
+          ${renderPromoBannerHtml("mobile")}
           <nav class="mobile-bottom-nav" data-lg-lens-axis="x" aria-label="${tHtml("主导航")}">
             <button class="mobile-nav-item ${mobileTab === "messages" ? "active" : ""}" data-mobile-tab="messages" type="button">
               <span class="mobile-nav-icon">${ICON_CHAT_BUBBLE}${unreadTotal > 0 ? renderUnreadBadgeHtml(unreadTotal, "wx-unread-badge mobile-nav-badge") : anyGroupNeedsAuth ? `<span class="warn-dot" aria-hidden="true"></span>` : ""}</span>
@@ -16293,6 +16296,7 @@ function render(): void {
               : ""
           }
         </div>
+        ${renderPromoBannerHtml("desktop")}
         ${renderDesktopControlFloatingBar()}
         ${renderDesktopNoticeToast(snapshot)}
         ${renderDownloadToast()}
@@ -28974,5 +28978,9 @@ function bindImChannelEvents(): void {
     }
     return false;
   };
+
+initPromoBanners((url) => {
+  void invoke("open_external_url", { url }).catch(() => {});
+});
 
 void bootstrap();
